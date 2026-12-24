@@ -14,6 +14,7 @@ const items = computed(() => [
   { key: 'entries', icon: 'receipt', to: `/bill/${props.billId}`, label: 'Entries' },
   { key: 'souls', icon: 'users', to: `/bill/${props.billId}/participants`, label: 'Souls' },
   { key: 'settle', icon: 'arrows-left-right', to: `/bill/${props.billId}/settle`, label: 'Settle' },
+  { key: 'help', icon: 'help', to: '/how-to', label: 'Help' },
 ])
 </script>
 

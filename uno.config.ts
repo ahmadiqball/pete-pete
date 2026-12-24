@@ -143,5 +143,6 @@ export default defineConfig({
     'i-tabler-receipt',
     'i-tabler-users',
     'i-tabler-arrows-left-right',
+    'i-tabler-help',
   ],
 })

@@ -21,6 +21,13 @@
     <p class="mt-8 flex items-center gap-1.5 text-xs text-muted">
       <span class="i-tabler-link" /> Have a link? Open it to jump straight to that trip.
     </p>
+
+    <NuxtLink
+      to="/how-to"
+      class="mt-3 inline-flex items-center gap-1.5 text-xs font-600 text-forest no-underline"
+    >
+      <span class="i-tabler-help" /> New here? How PetePete works
+    </NuxtLink>
   </main>
 
   <footer class="app-col px-6 pb-6 pt-2">
