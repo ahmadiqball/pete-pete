@@ -12,7 +12,7 @@ export interface OrderItemDraft {
 }
 
 const open = defineModel<boolean>('open', { default: false })
-const props = defineProps<{ participants: Participant[] }>()
+const props = defineProps<{ participants: Participant[]; item?: OrderItemDraft | null }>()
 const emit = defineEmits<{ save: [OrderItemDraft] }>()
 
 const { handleSubmit, values, setFieldValue, resetForm } = useForm<OrderItemDraft>({
@@ -21,7 +21,9 @@ const { handleSubmit, values, setFieldValue, resetForm } = useForm<OrderItemDraf
 })
 
 watch(open, (o) => {
-  if (o) resetForm({ values: { name: '', qty: 1, priceEach: 0, orderedBy: [] } })
+  if (!o) return
+  const { name = '', qty = 1, priceEach = 0, orderedBy = [] } = props.item ?? {}
+  resetForm({ values: { name, qty, priceEach, orderedBy: [...orderedBy] } })
 })
 
 function setQty(n: number) {
@@ -51,7 +53,7 @@ const save = handleSubmit((v) => {
 </script>
 
 <template>
-  <core-modal v-model:open="open" title="Add order item">
+  <core-modal v-model:open="open" :title="item ? 'Edit order item' : 'Add order item'">
     <form @submit.prevent="save">
       <core-input name="name" label="Item" placeholder="Ayam bakar" />
 

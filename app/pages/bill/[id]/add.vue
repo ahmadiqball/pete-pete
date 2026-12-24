@@ -2,7 +2,8 @@
 import { splitProportional, sharedOrderTotal } from '~~/shared/settle'
 import { entryInputSchema } from '~~/shared/schemas'
 import { formatRupiah, todayISO } from '~~/shared/format'
-import type { Entry, EntryInput } from '~~/shared/types'
+import { receiptToDraft } from '~~/shared/receipt'
+import type { Entry, EntryInput, ScannedReceipt } from '~~/shared/types'
 import type { OrderItemDraft } from '~/components/add-order-item.vue'
 
 const route = useRoute()
@@ -130,11 +131,83 @@ function selectAllSharers() {
 
 // ── shared order ────────────────────────────────────────────────────────
 const sheetOpen = ref(false)
+const editingIndex = ref<number | null>(null)
+const editingItem = computed(() =>
+  editingIndex.value === null ? null : (values.items[editingIndex.value] ?? null),
+)
+const tmpId = () => 'tmp-' + Math.random().toString(36).slice(2)
+function openItem(index: number | null) {
+  editingIndex.value = index
+  sheetOpen.value = true
+}
 function onSaveItem(item: OrderItemDraft) {
-  setFieldValue('items', [
-    ...values.items,
-    { ...item, id: 'tmp-' + Math.random().toString(36).slice(2) },
-  ])
+  const i = editingIndex.value
+  setFieldValue(
+    'items',
+    i === null
+      ? [...values.items, { ...item, id: tmpId() }]
+      : values.items.map((old, idx) => (idx === i ? { ...item, id: old.id } : old)),
+  )
+}
+
+// ── receipt scan: fills this form, the user reviews and saves as usual ──────
+const fileInput = ref<HTMLInputElement | null>(null)
+const scanning = ref(false)
+const printedTotal = ref<number | null>(null)
+const scanError = ref('') // shown right under the scan button
+const cooldown = ref(0) // seconds left when rate limited for a short while
+let cooldownTimer: ReturnType<typeof setInterval> | undefined
+onBeforeUnmount(() => clearInterval(cooldownTimer))
+
+function startCooldown(seconds: number) {
+  clearInterval(cooldownTimer)
+  cooldown.value = seconds
+  cooldownTimer = setInterval(() => {
+    cooldown.value -= 1
+    if (cooldown.value > 0) return
+    clearInterval(cooldownTimer)
+    scanError.value = ''
+  }, 1000)
+}
+
+async function onReceiptPicked(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // so picking the same photo again still fires
+  if (!file) return
+  scanning.value = true
+  scanError.value = ''
+  try {
+    const imageBase64 = await photoToJpegBase64(file)
+    const receipt = await $fetch<ScannedReceipt>('/api/scan', {
+      method: 'POST',
+      body: { imageBase64, mimeType: 'image/jpeg' },
+    })
+    const draft = receiptToDraft(receipt)
+    if (!draft.items.length) {
+      scanError.value = 'No items found. Try a sharper, well-lit photo.'
+      return
+    }
+    setFieldValue('items', draft.items.map((it) => ({ ...it, orderedBy: [], id: tmpId() })))
+    setFieldValue('fees', draft.fees)
+    setFieldValue('discount', draft.discount)
+    if (!values.title) setFieldValue('title', draft.title)
+    if (draft.date) setFieldValue('date', draft.date)
+    printedTotal.value = draft.printedTotal
+    toast.success('Receipt scanned', `${draft.items.length} items, please check them`)
+  } catch (e: any) {
+    scanError.value = e?.data?.statusMessage || 'Could not read that photo'
+    if (e?.statusCode === 429) {
+      // expected, not broken: a warning that goes away by itself
+      toast.warning('Scan limit reached', scanError.value)
+      const wait = e?.data?.data?.retryAfter
+      if (wait > 0 && wait <= 120) startCooldown(wait)
+    } else {
+      toast.error('Couldn’t scan receipt', scanError.value)
+    }
+  } finally {
+    scanning.value = false
+  }
 }
 function removeItem(i: number) {
   setFieldValue('items', values.items.filter((_, idx) => idx !== i))
@@ -319,13 +392,19 @@ const onSubmit = handleSubmit(async () => {
         </div>
         <payer-rows v-else v-model="payersModel" :participants="participants" class="mt-2" />
 
-        <!-- <button
+        <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onReceiptPicked">
+        <button
           type="button"
+          :disabled="scanning || cooldown > 0"
           class="mt-3 flex w-full items-center justify-center gap-2 rounded-card border border-dashed border-line-medium bg-surface-subtle py-3 text-sm font-600 text-body"
-          @click="error = 'Receipt scan is coming soon'"
+          @click="fileInput?.click()"
         >
-          <span class="i-tabler-camera text-ochre" /> Scan receipt · auto-fill items
-        </button> -->
+          <span :class="scanning ? 'i-tabler-loader-2 animate-spin' : 'i-tabler-camera'" class="text-ochre" />
+          {{ scanning ? 'Reading receipt...' : cooldown > 0 ? `Try again in ${cooldown}s` : values.items.length ? 'Rescan receipt · replaces items' : 'Scan receipt · auto-fill items' }}
+        </button>
+        <!-- while the button counts down, don't show a second, frozen number -->
+        <p v-if="scanError" role="alert" class="chip-neg mt-2">{{ cooldown > 0 ? scanError.replace(/ in \d+ seconds?/, ' shortly') : scanError }}</p>
+        <p v-else class="mt-1 text-center text-[11px] text-muted">The photo is sent to Google Gemini to be read.</p>
 
         <div class="mb-2 mt-5 flex items-center justify-between">
           <span class="eyebrow">Orders</span>
@@ -333,15 +412,17 @@ const onSubmit = handleSubmit(async () => {
         </div>
         <div class="flex flex-col gap-2">
           <div v-for="(it, i) in values.items" :key="it.id" class="flex items-center gap-3 rounded-card border border-line-light bg-surface-card px-3 py-2">
-            <div class="flex-1">
+            <button type="button" class="min-w-0 flex-1 text-left" :aria-label="`Edit ${it.name}`" @click="openItem(i)">
               <p class="text-sm font-600">{{ it.name }} ×{{ it.qty }}</p>
               <avatar-stack
+                v-if="it.orderedBy.length"
                 :participants="it.orderedBy.map((pid) => participants.find((p) => p.id === pid)!).filter(Boolean)"
                 :max="5"
                 :size="24"
                 class="mt-1"
               />
-            </div>
+              <p v-else class="text-[11px] font-600 text-ochre">unclaimed · tap to edit</p>
+            </button>
             <money-text :value="it.qty * it.priceEach" class="text-sm font-600" />
             <button type="button" class="btn-remove" @click="removeItem(i)">
               <span class="i-tabler-x" />
@@ -350,7 +431,7 @@ const onSubmit = handleSubmit(async () => {
           <button
             type="button"
             class="flex items-center justify-center gap-2 rounded-card border border-dashed border-line-medium bg-surface-subtle py-2.5 text-sm font-600 text-forest"
-            @click="sheetOpen = true"
+            @click="openItem(null)"
           >
             <span class="i-tabler-plus" /> Add order
           </button>
@@ -383,7 +464,11 @@ const onSubmit = handleSubmit(async () => {
           <money-text :value="sharedSubtotal" class="text-xl font-600" />
         </div>
 
-        <add-order-item v-model:open="sheetOpen" :participants="participants" @save="onSaveItem" />
+        <p v-if="printedTotal !== null && printedTotal !== sharedSubtotal" class="chip-neg mt-2">
+          Receipt says {{ formatRupiah(printedTotal) }}, this adds up to {{ formatRupiah(sharedSubtotal) }}. Check the items.
+        </p>
+
+        <add-order-item v-model:open="sheetOpen" :participants="participants" :item="editingItem" @save="onSaveItem" />
       </template>
 
       <p v-if="error" class="chip-neg mt-4">{{ error }}</p>

@@ -24,3 +24,5 @@ logs
 !.env.example
 
 .vercel
+# receipt-scan evaluation (downloaded images + report)
+scan-eval/

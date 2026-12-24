@@ -172,3 +172,39 @@ export const paymentInputSchema = z
     note: z.string().trim().max(120).optional(),
   })
   .refine((v) => v.from !== v.to, { message: 'Payer and receiver must differ' })
+
+// ── receipt scan (vision) ──────────────────────────────────────────────────
+/**
+ * Shape returned by POST /api/scan after a vision model reads a receipt photo.
+ * Deliberately forgiving: a model may omit fields or return non-integer amounts,
+ * so money is `number` (not `rupiah`) and most fields are nullish. The client
+ * reviews/edits this before it is mapped into a real `shared_order` entry, so
+ * nothing here is trusted as final - it is a best-effort draft.
+ */
+// Models sometimes print a discount as negative; only the size matters.
+const scanAmount = z.number().transform(Math.abs).nullish()
+export const scannedItemSchema = z.object({
+  name: z.string().trim().catch('Item').transform((s) => s || 'Item'),
+  qty: z.number().int().positive().catch(1),
+  // amount for the WHOLE line (qty included), as receipts print it
+  lineTotal: z.number().transform((n) => Math.max(0, n)),
+})
+export const scannedReceiptSchema = z.object({
+  merchant: z.string().trim().max(120).nullish(),
+  date: z.string().trim().max(40).nullish(), // raw; not forced to YYYY-MM-DD
+  currency: z.string().trim().max(8).nullish(),
+  items: z.array(scannedItemSchema).default([]),
+  subtotal: scanAmount,
+  tax: scanAmount,
+  service: scanAmount,
+  discount: scanAmount,
+  total: scanAmount,
+})
+
+/** Request body for POST /api/scan: a base64 image + its mime type. */
+export const scanInputSchema = z.object({
+  // base64 WITHOUT the data: URL prefix; capped so a huge upload can't be posted.
+  // Vercel rejects request bodies over 4.5 MB; the client downscales first.
+  imageBase64: z.string().min(1).max(4_000_000),
+  mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']),
+})

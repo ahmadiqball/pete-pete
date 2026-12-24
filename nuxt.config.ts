@@ -34,7 +34,13 @@ export default defineNuxtConfig({
   runtimeConfig: {
     supabaseUrl: '',
     supabaseServiceKey: '',
-    // nothing under `public` - no Supabase keys reach the client
+    // Google AI Studio (Gemini) key for receipt scanning. NUXT_GOOGLE_AI_API wins
+    // in production. Only server routes read it - it never reaches the browser.
+    googleAiApi: '',
+    // Vision model used by /api/scan. Flash-Lite is free, fast and plenty for
+    // reading a receipt. Override with NUXT_GEMINI_MODEL if the alias changes.
+    geminiModel: 'gemini-flash-lite-latest',
+    // nothing under `public` - no secrets reach the client
     public: {},
   },
 

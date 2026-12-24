@@ -16,6 +16,9 @@ import type {
   participantInputSchema,
   entryInputSchema,
   paymentInputSchema,
+  scannedItemSchema,
+  scannedReceiptSchema,
+  scanInputSchema,
 } from './schemas'
 
 /** All domain types are inferred from the Zod schemas - one source of truth. */
@@ -36,6 +39,9 @@ export type UpdateBillInput = z.infer<typeof updateBillInputSchema>
 export type ParticipantInput = z.infer<typeof participantInputSchema>
 export type EntryInput = z.infer<typeof entryInputSchema>
 export type PaymentInput = z.infer<typeof paymentInputSchema>
+export type ScannedItem = z.infer<typeof scannedItemSchema>
+export type ScannedReceipt = z.infer<typeof scannedReceiptSchema>
+export type ScanInput = z.infer<typeof scanInputSchema>
 
 // ── derived (computed, never stored) ──────────────────────────────────────
 /** Per-person standing within a bill. */
