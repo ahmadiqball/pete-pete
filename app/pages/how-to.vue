@@ -77,7 +77,7 @@ const steps = [
           <span :class="`i-tabler-${s.icon}`" class="text-lg" />
         </span>
         <div class="min-w-0">
-          <h2 class="m-0 font-serif text-[15px] font-600 text-ink">{{ s.title }}</h2>
+          <h2 class="m-0 text-[15px] font-600 text-ink">{{ s.title }}</h2>
           <p class="mt-0.5 text-xs leading-relaxed text-body">{{ s.body }}</p>
         </div>
       </div>

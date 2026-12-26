@@ -5,7 +5,7 @@ defineEmits<{ back: [] }>()
 
 <template>
   <header class="relative flex-none overflow-hidden bg-surface-header">
-    <contour-overlay />
+    <forest-overlay />
     <div class="app-col relative px-5 pt-3 pb-4">
       <div class="flex items-center gap-3">
         <button
@@ -21,7 +21,7 @@ defineEmits<{ back: [] }>()
         <div class="min-w-0 flex-1">
           <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
           <slot name="title">
-            <h1 v-if="title" class="font-serif text-2xl font-700 leading-tight text-ink m-0">
+            <h1 v-if="title" class="m-0 font-display text-[34px] font-700 leading-[.9] tracking-[-.025em] text-ink">
               {{ title }}
             </h1>
           </slot>

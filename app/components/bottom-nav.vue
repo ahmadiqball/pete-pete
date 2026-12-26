@@ -25,7 +25,7 @@ const items = computed(() => [
   >
     <div
       class="flex items-center gap-1 rounded-full border border-line-light px-2 py-1.5 shadow-card backdrop-blur-md"
-      style="background: rgba(248, 241, 223, 0.92)"
+      style="background: rgba(255, 255, 255, 0.92)"
     >
       <NuxtLink
         v-for="it in items"

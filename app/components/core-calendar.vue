@@ -61,7 +61,7 @@ function nextMonth() {
       >
         <span class="i-tabler-chevron-left" />
       </button>
-      <span class="font-serif text-sm font-600 text-ink">{{ monthLabel }}</span>
+      <span class="text-sm font-600 text-ink">{{ monthLabel }}</span>
       <button
         type="button"
         class="flex size-8 items-center justify-center rounded-control border-none bg-transparent text-ink hover:bg-surface-subtle"

@@ -41,7 +41,7 @@ const rows = computed(() => [
   <core-modal v-model:open="open">
     <template #header>
       <div>
-        <h2 class="font-serif text-lg font-600">Share &amp; export</h2>
+        <h2 class="text-lg font-600">Share &amp; export</h2>
         <p class="text-xs text-muted">{{ bill.title }} · settlement &amp; ledger</p>
       </div>
     </template>

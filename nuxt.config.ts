@@ -13,12 +13,12 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/tokens.css'],
 
-  // Fraunces (serif, headings/numbers) + Inter (UI/body). @nuxt/fonts self-hosts
+  // Darker Grotesque (big titles) + Hanken Grotesk (everything else). @nuxt/fonts self-hosts
   // these from Google and generates @font-face automatically.
   fonts: {
     families: [
-      { name: 'Fraunces', provider: 'google', weights: [400, 500, 600, 700] },
-      { name: 'Inter', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'Darker Grotesque', provider: 'google', weights: [700] },
+      { name: 'Hanken Grotesk', provider: 'google', weights: [400, 500, 600, 700] },
     ],
   },
 

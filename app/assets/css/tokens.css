@@ -1,14 +1,13 @@
-/* PetePete base + design-token CSS variables (handoff README "Design Tokens").
+/* PetePete base + design-token CSS variables.
    Utilities/colors live in uno.config.ts; this file holds page-level base styles,
    gradients, and the "ledger" double-rule that aren't pure utilities. */
 
 :root {
   /* gradients */
-  --pp-canvas: radial-gradient(130% 90% at 50% -10%, #e9dec6 0%, #ddcfaf 52%, #cfbe9a 100%);
-  --pp-screen-mobile: linear-gradient(172deg, #f2e8d3 0%, #e9dcc0 52%, #e1d3b3 100%);
-  --pp-screen-desktop: linear-gradient(168deg, #f1e7d1 0%, #e8dbbf 60%, #e1d3b4 100%);
-  --pp-hero: linear-gradient(158deg, #27604a 0%, #1c4636 55%, #143729 100%);
-  --pp-card-raised: linear-gradient(165deg, #fbf5e6 0%, #f4edd6 100%);
+  --pp-canvas: linear-gradient(180deg, #e9f0ec 0%, #d3dfd9 100%);
+  --pp-screen-mobile: linear-gradient(180deg, #f3f7f4 0%, #e6eee9 100%);
+  --pp-hero: linear-gradient(170deg, #0a1d1d 0%, #12302a 60%, #1d4642 100%);
+  --pp-line-medium: #b5c5bd;
 }
 
 html,
@@ -20,28 +19,27 @@ body,
 body {
   margin: 0;
   background: var(--pp-canvas);
-  color: #2e2519;
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  color: #10221f;
+  font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 /* All numeric values use tabular figures for ledger alignment. */
 .num {
-  font-family: 'Fraunces', ui-serif, Georgia, serif;
   font-feature-settings: 'tnum';
   font-variant-numeric: tabular-nums;
 }
 
-/* The "ledger" double-rule divider used above totals. */
+/* The rule used above totals. */
 .rule-double {
-  border-top: 1.5px double #c9b894;
+  border-top: 1.5px solid #b5c5bd;
 }
 
 /* ── kill native form chrome ──────────────────────────────────────────────
    Every input/select in the app is styled via the `field*`/`select*` UnoCSS
    shortcuts; this is the safety-net reset so nothing ever falls back to the
    browser/OS default look (iOS shadows, Chrome's number spinner, native
-   select arrow, focus outlines that clash with the parchment palette). */
+   select arrow, focus outlines that clash with the forest palette). */
 input,
 select,
 textarea {
@@ -71,7 +69,7 @@ select::-ms-expand {
    Every button is styled via the btn-* shortcuts or its own utilities; this is
    the safety-net reset so no raw <button> ever falls back to the browser/OS
    default look (grey fill, bevel border, iOS rounding, the focus outline that
-   clashes with the parchment palette). Utility classes outrank this element
+   clashes with the forest palette). Utility classes outrank this element
    selector, so styled buttons keep their own look. Keyboard users still get an
    accessible focus ring; mouse clicks do not. */
 button {
@@ -93,7 +91,7 @@ button:focus:not(:focus-visible) {
   outline: none;
 }
 button:focus-visible {
-  outline: 2px solid #1e4d3a;
+  outline: 2px solid #16443a;
   outline-offset: 2px;
 }
 

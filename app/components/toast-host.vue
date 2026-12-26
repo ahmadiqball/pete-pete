@@ -11,9 +11,9 @@ const { toasts, dismiss } = useToast()
 
 // Icon class strings are written out in full so UnoCSS extracts them.
 const style: Record<ToastType, { bg: string; edge: string; icon: string }> = {
-  success: { bg: '#E7F0EA', edge: '#1E4D3A', icon: 'i-tabler-circle-check' },
-  error: { bg: '#F6E7E0', edge: '#A6492C', icon: 'i-tabler-alert-circle' },
-  warning: { bg: '#FAF0DA', edge: '#C2902F', icon: 'i-tabler-alert-triangle' },
+  success: { bg: '#E0EEE7', edge: '#16443A', icon: 'i-tabler-circle-check' },
+  error: { bg: '#FBE9EA', edge: '#B3262E', icon: 'i-tabler-alert-circle' },
+  warning: { bg: '#FDEBDD', edge: '#B04E17', icon: 'i-tabler-alert-triangle' },
   info: { bg: '#E7EEF2', edge: '#35657D', icon: 'i-tabler-info-circle' },
 }
 </script>
@@ -81,7 +81,7 @@ const style: Record<ToastType, { bg: string; edge: string; icon: string }> = {
   border: 0.5px solid;
   border-radius: 10px;
   padding: 10px 12px;
-  box-shadow: 0 6px 18px -10px rgba(46, 37, 25, 0.45);
+  box-shadow: 0 6px 18px -10px rgba(10, 29, 29, 0.45);
 }
 .pp-toast-ic {
   font-size: 18px;

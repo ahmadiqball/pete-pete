@@ -62,7 +62,7 @@ async function save() {
       v-if="bill"
       id="pdf-page"
       class="mx-auto max-w-[794px] overflow-hidden bg-white shadow-card"
-      style="background: #fffdf7"
+      style="background: #ffffff"
     >
       <div class="p-9 text-ink">
         <header data-pdf-block class="flex items-start justify-between">
@@ -71,7 +71,7 @@ async function save() {
               <pp-logo :size="24" />
               <span class="text-xs font-700 uppercase tracking-[.2em]">PetePete</span>
             </div>
-            <h1 class="mt-2 font-serif text-3xl font-700">{{ bill.title }}</h1>
+            <h1 class="mt-2 text-3xl font-700">{{ bill.title }}</h1>
             <p class="text-xs text-muted">Trip ledger · {{ formatDateShort(bill.createdAt) }}</p>
           </div>
           <div class="text-right">
@@ -176,7 +176,7 @@ async function save() {
   align-self: flex-end;
   min-width: 16px;
   margin: 0 6px 4px;
-  border-bottom: 1px dotted #c2b79a;
+  border-bottom: 1px dotted #b5c5bd;
 }
 @media print {
   .no-print {

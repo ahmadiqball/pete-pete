@@ -31,7 +31,7 @@ async function save() {
   saving.value = true
   error.value = ''
   try {
-    await elementToPng(node, filename(), '#f4ead7')
+    await elementToPng(node, filename(), '#f3f7f4')
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Could not save the image'
   } finally {
@@ -46,7 +46,7 @@ async function share() {
   sharing.value = true
   error.value = ''
   try {
-    const blob = await elementToPngBlob(node, '#f4ead7')
+    const blob = await elementToPngBlob(node, '#f3f7f4')
     await shareImageFile(blob, filename(), settlementRecap(bill.value, transfers.value))
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Could not share the image'
@@ -81,21 +81,20 @@ async function share() {
     <div
       v-if="bill"
       id="settle-card"
-      class="relative w-[380px] overflow-hidden rounded-card-lg px-7 py-8 text-center"
-      style="background: #f4ead7; box-shadow: 0 10px 30px -12px rgba(46, 37, 25, 0.4)"
+      class="relative w-[380px] overflow-hidden rounded-card-lg px-7 pb-20 pt-8 text-center"
+      style="background: #f3f7f4; box-shadow: 0 10px 30px -12px rgba(10, 29, 29, 0.4)"
     >
+      <forest-overlay :opacity="1" />
       <!-- L-corner ornaments -->
       <span class="corner" style="top: 12px; left: 12px; border-width: 2px 0 0 2px" />
       <span class="corner" style="top: 12px; right: 12px; border-width: 2px 2px 0 0" />
-      <span class="corner" style="bottom: 12px; left: 12px; border-width: 0 0 2px 2px" />
-      <span class="corner" style="bottom: 12px; right: 12px; border-width: 0 2px 2px 0" />
 
       <div class="flex items-center justify-center gap-2">
         <pp-logo :size="22" />
-        <span class="text-sm font-700 uppercase tracking-[.2em] text-ink">PetePete</span>
+        <span class="text-base font-700 tracking-tight text-ink">PetePete</span>
       </div>
       <p class="eyebrow mt-4">Settle up</p>
-      <h1 class="font-serif text-3xl font-700 text-ink">{{ bill.title }}</h1>
+      <h1 class="font-display text-[40px] font-700 leading-[.9] tracking-[-.03em] text-ink">{{ bill.title }}</h1>
       <p class="mt-1 text-xs text-muted">
         {{ transfers.length }} transfers clear all {{ stats?.souls }} ·
         {{ formatRupiah(stats?.total ?? 0) }}
@@ -105,7 +104,7 @@ async function share() {
         <div v-for="(t, i) in transfers" :key="i" class="flex items-center gap-2">
           <avatar-badge :badge-key="badgeOf(t.from)!" :size="26" />
           <span class="text-sm font-600 text-ink">{{ nameOf(t.from) }}</span>
-          <span class="mx-1 flex-1 border-t border-dashed" style="border-color: #c2902f" />
+          <span class="mx-1 flex-1 border-t border-dashed" style="border-color: #f0803c" />
           <span class="text-sm font-600 text-ink">{{ nameOf(t.to) }}</span>
           <avatar-badge :badge-key="badgeOf(t.to)!" :size="26" />
           <span class="num ml-2 text-sm font-700 text-ink">{{ formatRupiah(t.amount) }}</span>
@@ -123,7 +122,7 @@ async function share() {
   position: absolute;
   width: 22px;
   height: 22px;
-  border-color: #c2902f;
+  border-color: #f0803c;
   border-style: solid;
 }
 @media print {

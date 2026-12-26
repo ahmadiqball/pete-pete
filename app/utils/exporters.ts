@@ -36,14 +36,14 @@ async function fontsReady() {
 }
 
 /** Rasterise a DOM node to a PNG Blob - pixel-for-pixel what's on screen. */
-export async function elementToPngBlob(node: HTMLElement, bg = '#f4ead7'): Promise<Blob> {
+export async function elementToPngBlob(node: HTMLElement, bg = '#f3f7f4'): Promise<Blob> {
   await fontsReady()
   const { domToBlob } = await import('modern-screenshot')
   return withTimeout(domToBlob(node, { scale: 2, backgroundColor: bg }), 20000)
 }
 
 /** Rasterise a DOM node and download it as a PNG. */
-export async function elementToPng(node: HTMLElement, filename: string, bg = '#f4ead7') {
+export async function elementToPng(node: HTMLElement, filename: string, bg = '#f3f7f4') {
   downloadBlob(await elementToPngBlob(node, bg), filename)
 }
 
@@ -59,7 +59,7 @@ export async function elementToPdf(node: HTMLElement, filename: string) {
   await fontsReady()
   const scale = 2
   const { domToCanvas } = await import('modern-screenshot')
-  const canvas = await withTimeout(domToCanvas(node, { scale, backgroundColor: '#fffdf7' }), 25000)
+  const canvas = await withTimeout(domToCanvas(node, { scale, backgroundColor: '#ffffff' }), 25000)
 
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
@@ -120,7 +120,7 @@ export async function elementToPdf(node: HTMLElement, filename: string) {
     seg.width = canvas.width
     seg.height = h
     const ctx = seg.getContext('2d')!
-    ctx.fillStyle = '#fffdf7'
+    ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, seg.width, h)
     ctx.drawImage(canvas, 0, y0, canvas.width, h, 0, 0, canvas.width, h)
 

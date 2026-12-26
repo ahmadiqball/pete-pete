@@ -45,7 +45,7 @@ const people = computed(() => {
     @keydown.space.prevent="$emit('open')"
   >
     <div class="min-w-0 flex-1">
-      <h3 class="font-serif text-[15px] font-600 text-ink">{{ entry.title }}</h3>
+      <h3 class="text-[15px] font-600 text-ink">{{ entry.title }}</h3>
       <p class="mt-0.5 text-xs text-muted">
         Paid by <span class="font-600 text-body">{{ payerName }}</span>
         <template v-if="entry.type === 'simple'"> · split {{ splitWays }} ways</template>

@@ -317,7 +317,7 @@ const onSubmit = handleSubmit(async () => {
         <!-- Step 1 -->
         <div class="mt-5 flex items-center gap-2">
           <span class="flex size-5 items-center justify-center rounded-full bg-forest text-[11px] font-700 text-surface-card">1</span>
-          <span class="font-serif text-base font-600">Who paid up front</span>
+          <span class="text-base font-600">Who paid up front</span>
         </div>
         <div class="mt-2">
           <core-segmented-control v-model="payerModeModel" :options="payerModeOptions" />
@@ -333,7 +333,7 @@ const onSubmit = handleSubmit(async () => {
         <!-- Step 2 -->
         <div class="mt-5 flex items-center gap-2">
           <span class="flex size-5 items-center justify-center rounded-full bg-forest text-[11px] font-700 text-surface-card">2</span>
-          <span class="font-serif text-base font-600">Who shares the cost</span>
+          <span class="text-base font-600">Who shares the cost</span>
         </div>
         <div class="mt-2">
           <core-segmented-control v-model="shareMethodModel" :options="shareMethodOptions" />

@@ -6,8 +6,7 @@ import {
 } from 'unocss'
 
 /**
- * PetePete design tokens - sourced verbatim from the design handoff
- * (design_handoff_petepete/README.md "Design Tokens").
+ * PetePete design tokens: misty pine forest, white cards, firelight orange.
  * The palette/radii/shadows live here as the UnoCSS `theme`; recurring
  * component recipes live in `shortcuts`.
  */
@@ -24,50 +23,51 @@ export default defineConfig({
     colors: {
       // brand
       forest: {
-        DEFAULT: '#1E4D3A',
-        deep: '#143729',
-        700: '#1C4636',
-        600: '#27604A',
-        edge: '#163A2C',
+        DEFAULT: '#16443A',
+        deep: '#0A1D1D',
+        700: '#12302A',
+        600: '#235A4C',
+        edge: '#0E2722',
       },
-      ochre: { DEFAULT: '#C2902F', text: '#8A5A11' },
-      terracotta: { DEFAULT: '#A6492C' },
+      // firelight orange, dark enough to read as small text on white
+      ochre: { DEFAULT: '#B04E17', text: '#8A3D10' },
+      terracotta: { DEFAULT: '#B3262E' },
       // text
-      ink: '#2E2519',
-      body: '#6E5F49',
-      muted: '#8A7547',
+      ink: '#10221F',
+      body: '#42544E',
+      muted: '#5D6F68',
       // surfaces
       surface: {
-        card: '#F8F1DF',
-        'card-warm': '#FBF5E6',
-        'card-cool': '#F4EDD6',
-        input: '#E7D9BC',
-        header: '#EFE3CB',
-        subtle: '#F4EAD3',
-        'subtle-2': '#FBF6E8',
+        card: '#FFFFFF',
+        'card-warm': '#FFFFFF',
+        'card-cool': '#F4F7F5',
+        input: '#E6ECE8',
+        header: '#DFE8E3',
+        subtle: '#F1F5F2',
+        'subtle-2': '#F7FAF8',
       },
       // borders / rules
       line: {
-        light: '#DBC9A6',
-        medium: '#C9B894',
-        faint: '#EADBBC',
+        light: '#D9E2DD',
+        medium: '#B5C5BD',
+        faint: '#E6ECE8',
       },
       // semantic status pairs (fill / border / text)
-      pos: { fill: '#E0EDE3', border: '#BFD6C8', text: '#1E4D3A' },
-      warn: { fill: '#F1E3C4', border: '#E0CB95', text: '#8A5A11' },
-      neg: { fill: '#F6E6DD', border: '#E0B6A4', text: '#A6492C' },
+      pos: { fill: '#E0EEE7', border: '#B4D1C4', text: '#16443A' },
+      warn: { fill: '#FDEBDD', border: '#F3C3A0', text: '#8A3D10' },
+      neg: { fill: '#FBE9EA', border: '#EDBCBF', text: '#B3262E' },
       // dark "hero" panel accents
       hero: {
-        gold: '#E7B968',
-        'gold-deep': '#E0A53C',
+        gold: '#FFB27D',
+        'gold-deep': '#F0803C',
         pos: '#9DDFB6',
         'pos-deep': '#5FB07E',
         muted: '#9DC2AE',
       },
     },
     fontFamily: {
-      serif: ['Fraunces', 'ui-serif', 'Georgia', 'serif'],
-      sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      display: ['Darker Grotesque', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      sans: ['Hanken Grotesk', 'ui-sans-serif', 'system-ui', 'sans-serif'],
     },
     borderRadius: {
       frame: '34px',
@@ -81,9 +81,9 @@ export default defineConfig({
       sheet: '22px',
     },
     boxShadow: {
-      card: '0 5px 14px -6px rgba(46,37,25,.18), 0 1px 2px rgba(46,37,25,.05)',
-      raised: '0 3px 9px -5px rgba(46,37,25,.16)',
-      hero: '0 16px 30px -16px rgba(20,55,41,.7)',
+      card: '0 6px 18px -10px rgba(10,29,29,.28), 0 1px 2px rgba(10,29,29,.05)',
+      raised: '0 3px 9px -5px rgba(10,29,29,.2)',
+      hero: '0 16px 30px -16px rgba(10,29,29,.7)',
     },
   },
   rules: [
@@ -97,7 +97,7 @@ export default defineConfig({
     'app-col': 'mx-auto w-full max-w-[620px]',
     // typographic
     eyebrow:
-      'text-[10px] font-600 tracking-[.1em] uppercase text-muted font-sans',
+      'text-xs font-600 text-muted font-sans',
     // surfaces
     'card-parchment':
       'bg-surface-card border border-line-light rounded-card shadow-card',

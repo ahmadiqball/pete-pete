@@ -14,7 +14,7 @@ useHead({
     { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
     { rel: 'manifest', href: '/site.webmanifest' },
   ],
-  meta: [{ name: 'theme-color', content: '#1E4D3A' }],
+  meta: [{ name: 'theme-color', content: '#12302A' }],
 })
 
 // Default social-share (Open Graph / Twitter) meta. Pages override per-bill.
