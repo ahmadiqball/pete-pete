@@ -17,6 +17,10 @@ useHead({
   meta: [{ name: 'theme-color', content: '#12302A' }],
 })
 
+// Chat apps need a full address and a PNG (most ignore SVG) to show a preview.
+// public/og.png is a render of public/og.svg.
+const ogImage = `${useRequestURL().origin}/og.png`
+
 // Default social-share (Open Graph / Twitter) meta. Pages override per-bill.
 // Sharing a link is the core flow, so a pasted URL should preview nicely.
 useSeoMeta({
@@ -25,11 +29,13 @@ useSeoMeta({
   ogType: 'website',
   ogTitle: 'PetePete - split bills with friends on the road',
   ogDescription: 'Record who paid for what and settle up with the fewest transfers. No login - just share the link.',
-  ogImage: '/og.svg',
+  ogImage,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
   twitterCard: 'summary_large_image',
   twitterTitle: 'PetePete',
   twitterDescription: 'Split trip expenses with friends. No login - just share the link.',
-  twitterImage: '/og.svg',
+  twitterImage: ogImage,
 })
 </script>
 

@@ -58,11 +58,11 @@ async function share() {
 
 <template>
   <div
-    class="flex min-h-screen flex-col items-center justify-center gap-5 p-6"
+    class="flex min-h-screen flex-col items-center justify-center gap-5 overflow-x-hidden p-6"
     style="background: var(--pp-canvas)"
   >
     <!-- toolbar (hidden when printing) -->
-    <div class="no-print flex w-[380px] items-center justify-between">
+    <div class="no-print flex w-full max-w-[380px] items-center justify-between">
       <core-button variant="ghost" @click="navigateTo(`/bill/${id}/settle`)">
         <span class="i-tabler-arrow-left" /> Back
       </core-button>
@@ -77,9 +77,10 @@ async function share() {
     </div>
     <p v-if="error" class="no-print chip-neg">{{ error }}</p>
 
-    <!-- settlement card artifact -->
+    <!-- settlement card artifact: always laid out 380px wide so the saved image
+         is the same on every device; small screens only shrink the preview -->
+    <div v-if="bill" class="preview">
     <div
-      v-if="bill"
       id="settle-card"
       class="relative w-[380px] overflow-hidden rounded-card-lg px-7 pb-20 pt-8 text-center"
       style="background: #f3f7f4; box-shadow: 0 10px 30px -12px rgba(10, 29, 29, 0.4)"
@@ -114,6 +115,7 @@ async function share() {
 
       <p class="mt-6 text-[11px] text-muted">PetePete · settle up, stay friends</p>
     </div>
+    </div>
   </div>
 </template>
 
@@ -124,6 +126,16 @@ async function share() {
   height: 22px;
   border-color: #f0803c;
   border-style: solid;
+}
+@media (max-width: 427px) {
+  .preview {
+    transform: scale(0.86);
+  }
+}
+@media (max-width: 350px) {
+  .preview {
+    transform: scale(0.72);
+  }
 }
 @media print {
   .no-print {

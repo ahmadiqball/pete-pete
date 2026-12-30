@@ -39,7 +39,9 @@ async function fontsReady() {
 export async function elementToPngBlob(node: HTMLElement, bg = '#f3f7f4'): Promise<Blob> {
   await fontsReady()
   const { domToBlob } = await import('modern-screenshot')
-  return withTimeout(domToBlob(node, { scale: 2, backgroundColor: bg }), 20000)
+  // layout size, not on-screen size: the preview may be scaled down to fit a phone
+  const { offsetWidth: width, offsetHeight: height } = node
+  return withTimeout(domToBlob(node, { scale: 2, width, height, backgroundColor: bg }), 20000)
 }
 
 /** Rasterise a DOM node and download it as a PNG. */
@@ -127,8 +129,8 @@ export async function elementToPdf(node: HTMLElement, filename: string) {
     const img = seg.toDataURL('image/jpeg', 0.92)
     const segHpt = (h / scale) * pxToPt
     if (p > 0) doc.addPage()
-    // parchment fill so the margin band matches the content, then inset content
-    doc.setFillColor(255, 253, 247)
+    // white fill so the margin band matches the content, then inset content
+    doc.setFillColor(255, 255, 255)
     doc.rect(0, 0, pageWpt, pageHpt, 'F')
     doc.addImage(img, 'JPEG', M, M, contentWpt, segHpt)
   }
