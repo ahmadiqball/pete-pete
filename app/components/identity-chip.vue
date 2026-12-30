@@ -55,6 +55,14 @@ function pick(id: string) {
   open.value = false
 }
 
+/** Lets a parent open the list, e.g. when an action needs a name first. */
+function openPicker() {
+  triggerRef.value?.scrollIntoView({ block: 'nearest' })
+  reposition()
+  open.value = true
+}
+defineExpose({ openPicker })
+
 function onKeydown(e: KeyboardEvent) {
   if (open.value && e.key === 'Escape') open.value = false
 }

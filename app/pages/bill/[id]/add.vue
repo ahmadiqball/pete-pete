@@ -212,7 +212,7 @@ async function onReceiptPicked(event: Event) {
 function removeItem(i: number) {
   setFieldValue('items', values.items.filter((_, idx) => idx !== i))
 }
-const sharedSubtotal = computed(() =>
+const sharedTotal = computed(() =>
   sharedOrderTotal({
     id: 'x',
     type: 'shared_order',
@@ -226,6 +226,8 @@ const sharedSubtotal = computed(() =>
     discount: values.discount,
   }),
 )
+
+const itemsTotal = computed(() => values.items.reduce((a, it) => a + it.qty * it.priceEach, 0))
 
 // ── submit ──────────────────────────────────────────────────────────────
 const error = ref('')
@@ -255,7 +257,7 @@ function buildPayload(): EntryInput {
     type: 'shared_order',
     title: values.title,
     date: values.date,
-    payers: payersFor(sharedSubtotal.value),
+    payers: payersFor(sharedTotal.value),
     items: values.items.map(({ name, qty, priceEach, orderedBy }) => ({ name, qty, priceEach, orderedBy })),
     fees: values.fees,
     discount: values.discount,
@@ -296,6 +298,22 @@ const onSubmit = handleSubmit(async () => {
         v-model="typeModel"
         :options="typeOptions"
       />
+
+      <!-- first, because a scan also fills in the title and date -->
+      <template v-if="values.type === 'shared_order'">
+        <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onReceiptPicked">
+        <button
+          type="button"
+          :disabled="scanning || cooldown > 0"
+          class="mt-3 flex w-full items-center justify-center gap-2 rounded-card border border-dashed border-line-medium bg-surface-subtle py-3 text-sm font-600 text-body"
+          @click="fileInput?.click()"
+        >
+          <span :class="scanning ? 'i-tabler-loader-2 animate-spin' : 'i-tabler-camera'" class="text-ochre" />
+          {{ scanning ? 'Reading receipt...' : cooldown > 0 ? `Try again in ${cooldown}s` : values.items.length ? 'Rescan receipt · replaces items' : 'Scan receipt · auto-fill items' }}
+        </button>
+        <!-- while the button counts down, don't show a second, frozen number -->
+        <p v-if="scanError" role="alert" class="chip-neg mt-2">{{ cooldown > 0 ? scanError.replace(/ in \d+ seconds?/, ' shortly') : scanError }}</p>
+      </template>
 
       <core-input
         name="title"
@@ -392,20 +410,6 @@ const onSubmit = handleSubmit(async () => {
         </div>
         <payer-rows v-else v-model="payersModel" :participants="participants" class="mt-2" />
 
-        <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onReceiptPicked">
-        <button
-          type="button"
-          :disabled="scanning || cooldown > 0"
-          class="mt-3 flex w-full items-center justify-center gap-2 rounded-card border border-dashed border-line-medium bg-surface-subtle py-3 text-sm font-600 text-body"
-          @click="fileInput?.click()"
-        >
-          <span :class="scanning ? 'i-tabler-loader-2 animate-spin' : 'i-tabler-camera'" class="text-ochre" />
-          {{ scanning ? 'Reading receipt...' : cooldown > 0 ? `Try again in ${cooldown}s` : values.items.length ? 'Rescan receipt · replaces items' : 'Scan receipt · auto-fill items' }}
-        </button>
-        <!-- while the button counts down, don't show a second, frozen number -->
-        <p v-if="scanError" role="alert" class="chip-neg mt-2">{{ cooldown > 0 ? scanError.replace(/ in \d+ seconds?/, ' shortly') : scanError }}</p>
-        <p v-else class="mt-1 text-center text-[11px] text-muted">The photo is sent to Google Gemini to be read.</p>
-
         <div class="mb-2 mt-5 flex items-center justify-between">
           <span class="eyebrow">Orders</span>
           <span class="text-xs text-muted">{{ values.items.length }} items</span>
@@ -440,6 +444,10 @@ const onSubmit = handleSubmit(async () => {
         <div class="mt-5">
           <span class="eyebrow">Fees &amp; discount</span>
           <div class="mt-2 flex flex-col gap-2 rounded-card border border-line-light bg-surface-card p-3 text-sm">
+            <div class="flex items-center justify-between gap-2 border-b border-line-faint pb-2 font-600">
+              <span>Subtotal</span>
+              <money-text :value="itemsTotal" />
+            </div>
             <div class="flex items-center justify-between gap-2">
               <span>Tax (%)</span>
               <div class="w-24"><core-input name="fees.taxPercent" numeric type="number" min="0" variant="compact" class="text-right" /></div>
@@ -460,12 +468,12 @@ const onSubmit = handleSubmit(async () => {
         </div>
 
         <div class="rule-double mt-4 flex items-center justify-between pt-3">
-          <span class="eyebrow">Subtotal</span>
-          <money-text :value="sharedSubtotal" class="text-xl font-600" />
+          <span class="eyebrow">Total</span>
+          <money-text :value="sharedTotal" class="text-xl font-600" />
         </div>
 
-        <p v-if="printedTotal !== null && printedTotal !== sharedSubtotal" class="chip-neg mt-2">
-          Receipt says {{ formatRupiah(printedTotal) }}, this adds up to {{ formatRupiah(sharedSubtotal) }}. Check the items.
+        <p v-if="printedTotal !== null && printedTotal !== sharedTotal" class="chip-neg mt-2">
+          Receipt says {{ formatRupiah(printedTotal) }}, this adds up to {{ formatRupiah(sharedTotal) }}. Check the items.
         </p>
 
         <add-order-item v-model:open="sheetOpen" :participants="participants" :item="editingItem" @save="onSaveItem" />

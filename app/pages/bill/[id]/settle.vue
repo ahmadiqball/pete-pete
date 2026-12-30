@@ -167,7 +167,11 @@ const tabs = [
             @update:model-value="setMe"
           />
         </div>
-        <div class="mt-3 flex gap-5">
+        <!-- without a name, zeros would read as "all settled" -->
+        <p v-if="!me" class="mt-2 pr-24 text-xs" style="color: #9dc2ae">
+          Pick your name to see what you owe or get back.
+        </p>
+        <div v-if="me" class="mt-3 flex gap-5">
           <div>
             <p class="text-[11px]" style="color: #9dc2ae">You're owed back</p>
             <p class="text-xl font-700" style="color: #e7b968"><money-text :value="owedBack" /></p>
@@ -177,7 +181,7 @@ const tabs = [
             <p class="text-xl font-700" style="color: #9ddfb6"><money-text :value="iOwe" /></p>
           </div>
         </div>
-        <div class="mt-3 flex flex-wrap gap-2 text-[11px] font-600">
+        <div v-if="me" class="mt-3 flex flex-wrap gap-2 text-[11px] font-600">
           <span class="rounded-chip-sm bg-white/12 px-2 py-1">{{ peopleOweMe }} people owe you</span>
           <span class="rounded-chip-sm bg-white/12 px-2 py-1">
             fronted <money-text :value="myBalance?.paid ?? 0" />

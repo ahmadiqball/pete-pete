@@ -21,12 +21,23 @@ const props = defineProps<{
   deleting?: boolean
   error?: string
 }>()
-defineEmits<{
+const emit = defineEmits<{
   edit: []
   delete: []
   claim: [{ itemId: string; claimed: boolean }]
   setIdentity: [string]
 }>()
+
+// not "identityChip": that would shadow the <identity-chip> component itself
+const chipRef = ref<{ openPicker: () => void } | null>(null)
+const isMine = (orderedBy: string[]) => !!props.me && orderedBy.includes(props.me.id)
+
+// The button shows even before a name is picked: the parent then sets the
+// "pick who you are" error, and the name list opens right away.
+function onClaim(itemId: string, orderedBy: string[]) {
+  emit('claim', { itemId, claimed: !isMine(orderedBy) })
+  if (!props.me) chipRef.value?.openPicker()
+}
 
 // Deleting is irreversible and there's no undo, so require a second tap.
 const confirming = ref(false)
@@ -62,7 +73,8 @@ const taxAmount = computed(() =>
 
 <template>
   <core-modal v-model:open="open" :title="entry?.title ?? 'Expense'">
-    <div v-if="entry" class="max-h-[70vh] overflow-y-auto">
+    <!-- -mr/pr keeps the scrollbar clear of the amounts -->
+    <div v-if="entry" class="-mr-3 max-h-[70vh] overflow-y-auto pr-3">
       <div class="flex items-center justify-between gap-3">
         <span class="text-xs text-muted">{{ typeLabel }} · {{ formatDateMedium(entry.date) }}</span>
         <money-text :value="alloc.total" class="text-xl font-600" />
@@ -91,6 +103,7 @@ const taxAmount = computed(() =>
         <div class="mt-4 flex items-center justify-between gap-2">
           <p class="eyebrow">Orders</p>
           <identity-chip
+            ref="chipRef"
             :participants="participants"
             :model-value="me?.id ?? null"
             tone="light"
@@ -129,19 +142,18 @@ const taxAmount = computed(() =>
                 <span class="i-tabler-question-mark" /> Unclaimed
               </span>
               <button
-                v-if="me"
                 type="button"
-                class="shrink-0 rounded-control border px-2.5 py-1 text-xs font-600 transition-colors border-solid disabled:opacity-60"
+                class="ml-auto shrink-0 rounded-control border px-2.5 py-1 text-xs font-600 transition-colors border-solid disabled:opacity-60"
                 :class="
-                  it.orderedBy.includes(me.id)
+                  isMine(it.orderedBy)
                     ? 'border-forest bg-forest text-white'
                     : 'border-line-medium text-forest'
                 "
                 :disabled="claiming === it.id"
-                @click="$emit('claim', { itemId: it.id, claimed: !it.orderedBy.includes(me.id) })"
+                @click="onClaim(it.id, it.orderedBy)"
               >
                 <span v-if="claiming === it.id" class="i-tabler-loader-2 animate-spin" />
-                <template v-else-if="it.orderedBy.includes(me.id)"><span class="i-tabler-check" /> Mine</template>
+                <template v-else-if="isMine(it.orderedBy)"><span class="i-tabler-check" /> Mine</template>
                 <template v-else><span class="i-tabler-hand-finger" /> That's mine</template>
               </button>
             </div>

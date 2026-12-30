@@ -56,7 +56,7 @@ async function claimFromDetail({ itemId, claimed }: { itemId: string; claimed: b
   const entry = detailEntry.value
   if (!entry) return
   if (!me.value) {
-    claimError.value = 'Pick who you are first - tap “Who are you?” above.'
+    claimError.value = 'Pick who you are first, then tap your item.'
     return
   }
   claimError.value = ''
